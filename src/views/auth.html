@@ -1,0 +1,66 @@
+<!-- 1. GİRİŞ EKRANI -->
+<div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md space-y-4">
+    <div class="panel rounded-2xl p-6 shadow-xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1.5">
+          <span class="inline-flex rounded-full bg-sky-500/15 px-3 py-0.5 text-xs font-semibold text-sky-400 border border-sky-500/30">
+            TYT / AYT Portalı
+          </span>
+          <h1 class="text-xl font-bold tracking-tight">Kullanıcı Girişi</h1>
+          <p class="text-xs" style="color: var(--muted);">
+            Önce rol seçin, ardından <span class="font-mono">profiles</span> tablosundaki bilgilerinizi girin.
+          </p>
+        </div>
+        <button id="themeToggleAuth" type="button" class="field shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Açık Tema
+        </button>
+      </div>
+
+      <div id="loginMsg" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-400"></div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="loginRole" class="block text-xs mb-1" style="color: var(--muted);">Rol</label>
+          <select id="loginRole" class="field w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="okul">Okul (okul)</option>
+            <option value="ogrenci">Öğrenci (ogrenci)</option>
+            <option value="ilce">İlçe (ilce)</option>
+            <option value="il">İl (il)</option>
+            <option value="super" selected>Super Admin (super)</option>
+          </select>
+        </div>
+
+        <div id="singleUserWrap">
+          <label id="loginUserLabel" for="loginUsername" class="block text-xs mb-1" style="color: var(--muted);">Kullanıcı Adı</label>
+          <input id="loginUsername" type="text" autocomplete="username" placeholder="superadmin" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div id="studentUserWrap" class="hidden space-y-1.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="loginKurumKodu" class="block text-xs mb-1" style="color: var(--muted);">Kurum Kodu</label>
+              <input id="loginKurumKodu" type="text" inputmode="numeric" placeholder="örn: 123456" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+            </div>
+            <div>
+              <label for="loginOgrenciNo" class="block text-xs mb-1" style="color: var(--muted);">Öğrenci No</label>
+              <input id="loginOgrenciNo" type="text" inputmode="numeric" placeholder="örn: 123" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+            </div>
+          </div>
+          <div id="studentPreview" class="text-[11px] font-mono px-1 text-sky-400">
+            Giriş yapılacak kullanıcı: kurumkodu_ogrencino
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs mb-1" style="color: var(--muted);">Şifre</label>
+          <input id="loginPassword" type="password" placeholder="Şifreniz" autocomplete="current-password" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+
+        <button id="btnLogin" type="submit" class="btn-accent w-full rounded-xl px-4 py-2.5 text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+          Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

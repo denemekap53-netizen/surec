@@ -1,0 +1,102 @@
+<!-- 3. KULLANICI DÜZENLE MODALI -->
+<div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3">
+  <div class="panel w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h3 class="text-base font-semibold">Kullanıcı Profili Düzenle</h3>
+        <div id="editMeta" class="text-xs font-mono mt-0.5 break-all" style="color: var(--muted);"></div>
+      </div>
+      <button id="btnCloseEdit" type="button" class="field rounded-lg px-2.5 py-1 text-xs cursor-pointer">Kapat</button>
+    </div>
+
+    <div id="editMsg" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-400"></div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label for="editFullName" class="block text-xs mb-1" style="color: var(--muted);">Ad Soyad</label>
+        <input id="editFullName" type="text" class="field w-full rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="editRole" class="block text-xs mb-1" style="color: var(--muted);">Rol</label>
+        <select id="editRole" class="field w-full rounded-xl px-3.5 py-2 text-sm">
+          <option value="super">super</option>
+          <option value="il">il</option>
+          <option value="ilce">ilce</option>
+          <option value="okul">okul</option>
+          <option value="ogrenci">ogrenci</option>
+        </select>
+      </div>
+      <div>
+        <label for="editIl" class="block text-xs mb-1" style="color: var(--muted);">İl</label>
+        <input id="editIl" type="text" class="field w-full rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="editIlce" class="block text-xs mb-1" style="color: var(--muted);">İlçe</label>
+        <input id="editIlce" type="text" class="field w-full rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="editKurum" class="block text-xs mb-1" style="color: var(--muted);">Kurum Kodu</label>
+        <input id="editKurum" type="text" class="field w-full rounded-xl px-3.5 py-2 text-sm font-mono" />
+      </div>
+      <div>
+        <label for="editOgrenciNo" class="block text-xs mb-1" style="color: var(--muted);">Öğrenci No</label>
+        <input id="editOgrenciNo" type="text" class="field w-full rounded-xl px-3.5 py-2 text-sm font-mono" />
+      </div>
+      <div>
+        <label for="editSinif" class="block text-xs mb-1" style="color: var(--muted);">Sınıf</label>
+        <input id="editSinif" type="text" placeholder="örn: 12" class="field w-full rounded-xl px-3.5 py-2 text-sm font-mono" />
+      </div>
+      <div>
+        <label for="editSube" class="block text-xs mb-1" style="color: var(--muted);">Şube</label>
+        <input id="editSube" type="text" placeholder="örn: A" class="field w-full rounded-xl px-3.5 py-2 text-sm font-mono uppercase" />
+      </div>
+      <div>
+        <label for="editIsActive" class="block text-xs mb-1" style="color: var(--muted);">Durum</label>
+        <select id="editIsActive" class="field w-full rounded-xl px-3.5 py-2 text-sm">
+          <option value="true">Aktif</option>
+          <option value="false">Pasif</option>
+        </select>
+      </div>
+      <div>
+        <label for="editNewPass" class="block text-xs mb-1" style="color: var(--muted);">Yeni Şifre (isteğe bağlı)</label>
+        <input id="editNewPass" type="text" placeholder="Boş bırakılırsa değişmez" class="field w-full rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button id="btnCancelEdit" type="button" class="field rounded-xl px-4 py-2 text-sm font-medium cursor-pointer">İptal</button>
+      <button id="btnSaveEdit" type="button" class="btn-accent rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. KULLANICI SİLME MODALI -->
+<div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3">
+  <div class="panel w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+    <div>
+      <h3 class="text-base font-semibold text-rose-400">Profili Sil</h3>
+      <div id="deleteMeta" class="text-xs font-mono mt-0.5" style="color: var(--muted);"></div>
+    </div>
+    <p class="text-sm" style="color: var(--muted);">
+      Bu işlem kullanıcının <code class="font-mono">public.profiles</code> kaydını siler. Emin misiniz?
+    </p>
+    <div class="flex justify-end gap-2 pt-1">
+      <button id="btnCancelDelete" type="button" class="field rounded-xl px-4 py-2 text-sm font-medium cursor-pointer">Vazgeç</button>
+      <button id="btnConfirmDelete" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 transition cursor-pointer">
+        Evet, Sil
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. ÖZEL ONAY MODALI (alert/confirm yerine) -->
+<div id="confirmActionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3">
+  <div class="panel w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+    <h3 class="text-base font-semibold">Onay</h3>
+    <p id="confirmActionText" class="text-sm" style="color: var(--muted);"></p>
+    <div class="flex justify-end gap-2 pt-1">
+      <button id="btnConfirmActionNo" type="button" class="field rounded-xl px-4 py-2 text-sm font-medium cursor-pointer">Vazgeç</button>
+      <button id="btnConfirmActionYes" type="button" class="btn-accent rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer">Evet, Devam Et</button>
+    </div>
+  </div>
+</div>

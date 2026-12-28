@@ -1,0 +1,76 @@
+<!-- SINAVLAR -->
+<section id="tab-exams" class="hidden space-y-5">
+  <div id="createExamCard" class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold">Yeni Sınav Ekle</h2>
+        <p class="text-xs" style="color: var(--muted);">Doğrudan <span class="font-mono">public.exams</span> tablosuna kaydedilir</p>
+      </div>
+      <span class="rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">Super Yetkisi</span>
+    </div>
+
+    <div id="examFormMsg" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+    <form id="createExamForm" class="space-y-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="examYearSelect" class="block text-xs mb-1" style="color: var(--muted);">Eğitim Öğretim Yılı</label>
+          <select id="examYearSelect" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" required></select>
+        </div>
+        <div>
+          <label for="examTypeSelect" class="block text-xs mb-1" style="color: var(--muted);">Sınav Türü</label>
+          <select id="examTypeSelect" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" required>
+            <option value="TYT">TYT</option>
+            <option value="AYT">AYT</option>
+          </select>
+        </div>
+        <div>
+          <label for="examDateInput" class="block text-xs mb-1" style="color: var(--muted);">Sınav Tarihi</label>
+          <input id="examDateInput" type="date" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+        <div>
+          <label for="examNameInput" class="block text-xs mb-1" style="color: var(--muted);">Sınav Adı</label>
+          <input id="examNameInput" type="text" placeholder="örn: TYT Deneme 1" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button id="btnCreateExam" type="submit" class="btn-accent rounded-xl px-5 py-2.5 text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+          Sınav Kaydet
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm sm:text-base font-semibold">Kayıtlı Sınavlar</h3>
+        <p id="examsCardSubtitle" class="text-xs" style="color: var(--muted);">Sistemde tanımlı TYT / AYT deneme sınavları</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="examYearFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono">
+          <option value="all">Tüm Yıllar</option>
+        </select>
+        <span id="examsCount" class="text-xs" style="color: var(--muted);">0 kayıt</span>
+        <button id="btnRefreshExams" type="button" class="field rounded-xl px-3 py-1.5 text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Yenile
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+      <table class="w-full min-w-[640px] text-left text-sm">
+        <thead class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+          <tr>
+            <th class="py-2.5 px-3.5">Sınav Adı</th>
+            <th class="py-2.5 px-3.5">Tür</th>
+            <th class="py-2.5 px-3.5">Eğitim Öğretim Yılı</th>
+            <th class="py-2.5 px-3.5">Tarih</th>
+            <th id="examsActionHeader" class="py-2.5 px-3.5 text-right">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="examsBody" class="divide-y" style="border-color: var(--border);"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,121 @@
+<!-- SONUÇLAR & ANALİZ -->
+<section id="tab-results" class="hidden space-y-5">
+  <div id="uploadResultsCard" class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold">Excel Sonuç Yükleme</h2>
+        <p class="text-xs" style="color: var(--muted);">
+          TYT sonuçları <span class="font-mono">public.tyt_results</span>, AYT sonuçları <span class="font-mono">public.ayt_results</span> tablosuna kaydedilir · 4 yanlış 1 doğruyu götürür
+        </p>
+      </div>
+      <span class="rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">Super Yetkisi</span>
+    </div>
+
+    <div id="resultMsg" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
+      <div>
+        <label for="resultUploadYearSelect" class="block text-xs mb-1" style="color: var(--muted);">1. Eğitim Öğretim Yılı</label>
+        <select id="resultUploadYearSelect" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono"></select>
+      </div>
+      <div>
+        <label for="resultUploadExamSelect" class="block text-xs mb-1" style="color: var(--muted);">2. Yüklenecek Sınav</label>
+        <select id="resultUploadExamSelect" class="field w-full rounded-xl px-3.5 py-2.5 text-sm"></select>
+      </div>
+      <div>
+        <label for="excelFileInput" class="block text-xs mb-1" style="color: var(--muted);">3. Excel Dosyası (.xlsx / .csv)</label>
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="field w-full rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnDownloadTemplate" type="button" class="field rounded-xl px-3 py-2.5 text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          Şablon
+        </button>
+        <button id="btnUploadResults" type="button" class="btn-accent rounded-xl px-3 py-2.5 text-xs font-semibold hover:opacity-95 transition cursor-pointer">
+          Yükle
+        </button>
+      </div>
+    </div>
+    <p class="text-[11px]" style="color: var(--muted);">
+      * Tek Excel dosyası yükleyin. Dosyadaki <strong>Cevap Anahtarı</strong> sekmesi (veya satırı) otomatik algılanıp sorular tek tek değerlendirilir; yoksa <strong>Cevap Anahtarı</strong> sekmesindeki kayıtlı anahtar kullanılır.
+    </p>
+  </div>
+
+  <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold">Sonuç Yükle</h2>
+        <p class="text-xs sm:text-sm" style="color: var(--muted);">
+          İl, ilçe, okul ve öğrenci bazlı sınav sonuçları ile net/puan analiz özeti
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="resultFilterExamSelect" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm Sınavlar</option>
+        </select>
+        <button id="btnRefreshResults" type="button" class="field rounded-xl px-3 py-1.5 text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Yenile
+        </button>
+        <button id="btnDeleteExamResults" type="button" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition cursor-pointer">
+          Sınav Sonuçlarını Sil
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Katılımcı Sayısı</div>
+        <div id="statCount" class="text-xl font-mono font-bold mt-1">0</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Doğru Ortalaması</div>
+        <div id="statAvgDogru" class="text-xl font-mono font-bold text-emerald-400 mt-1">0.00</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Yanlış Ortalaması</div>
+        <div id="statAvgYanlis" class="text-xl font-mono font-bold text-rose-400 mt-1">0.00</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Net Ortalaması</div>
+        <div id="statAvgNet" class="text-xl font-mono font-bold text-sky-400 mt-1">0.00</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Puan Ortalaması</div>
+        <div id="statAvgPuan" class="text-xl font-mono font-bold mt-1">0.00</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Aktif Eğitim Öğretim Yılı</div>
+        <div id="resActiveYear" class="text-xl font-mono font-bold text-emerald-400 mt-1">-</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Tanımlı Sınav Sayısı</div>
+        <div id="resExamCount" class="text-xl font-mono font-bold text-sky-400 mt-1">0</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Kapsam Rolü</div>
+        <div id="resRoleScope" class="text-xl font-mono font-bold mt-1 uppercase">-</div>
+      </div>
+    </div>
+
+    <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+      <table class="w-full min-w-[780px] text-left text-sm">
+        <thead class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+          <tr>
+            <th class="py-2.5 px-3.5">Sıra</th>
+            <th class="py-2.5 px-3.5">Öğrenci</th>
+            <th class="py-2.5 px-3.5">Kurum / Okul</th>
+            <th class="py-2.5 px-3.5">İl / İlçe</th>
+            <th class="py-2.5 px-3.5">Sınıf</th>
+            <th class="py-2.5 px-3.5">Doğru</th>
+            <th class="py-2.5 px-3.5">Yanlış</th>
+            <th class="py-2.5 px-3.5">Net</th>
+            <th class="py-2.5 px-3.5">Puan</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody" class="divide-y" style="border-color: var(--border);"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

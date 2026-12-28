@@ -1,0 +1,122 @@
+<!-- KULLANICILAR -->
+<section id="tab-users" class="hidden space-y-5">
+  <div id="createUserCard" class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold">Yeni Kullanıcı Ekle</h2>
+        <p class="text-xs" style="color: var(--muted);">Kullanıcı adı role göre otomatik oluşur · Şifre varsayılan <span class="font-mono">123456</span></p>
+      </div>
+      <span class="rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">Super Yetkisi</span>
+    </div>
+
+    <div id="userFormMsg" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+    <form id="createUserForm" class="space-y-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="newRole" class="block text-xs mb-1" style="color: var(--muted);">Rol</label>
+          <select id="newRole" class="field w-full rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="il">il</option>
+            <option value="ilce">ilce</option>
+            <option value="okul" selected>okul</option>
+            <option value="ogrenci">ogrenci</option>
+            <option value="super">super</option>
+          </select>
+        </div>
+        <div>
+          <label for="newUsername" class="block text-xs mb-1" style="color: var(--muted);">Kullanıcı Adı (Otomatik)</label>
+          <input id="newUsername" type="text" readonly placeholder="Otomatik oluşturulur"
+            class="field w-full rounded-xl border-dashed px-3.5 py-2.5 text-sm font-mono opacity-80 cursor-not-allowed" />
+        </div>
+        <div>
+          <label for="newFullName" class="block text-xs mb-1" style="color: var(--muted);">Ad Soyad / Kurum Adı</label>
+          <input id="newFullName" type="text" placeholder="örn: Rize Anadolu Lisesi" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="newPass" class="block text-xs mb-1" style="color: var(--muted);">Şifre (varsayılan: 123456)</label>
+          <input id="newPass" type="text" value="123456" placeholder="En az 6 karakter" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="newIl" class="block text-xs mb-1" style="color: var(--muted);">İl</label>
+          <input id="newIl" type="text" value="Rize" placeholder="örn: Rize" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="newIlce" class="block text-xs mb-1" style="color: var(--muted);">İlçe</label>
+          <input id="newIlce" type="text" placeholder="örn: Merkez" class="field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="newKurum" class="block text-xs mb-1" style="color: var(--muted);">Kurum Kodu</label>
+          <input id="newKurum" type="text" placeholder="örn: 965412" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+        <div>
+          <label for="newOgrenciNo" class="block text-xs mb-1" style="color: var(--muted);">Öğrenci No</label>
+          <input id="newOgrenciNo" type="text" placeholder="örn: 1042" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+      </div>
+
+      <div id="studentClassFields" class="hidden grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label for="newSinif" class="block text-xs mb-1" style="color: var(--muted);">Sınıf</label>
+          <input id="newSinif" type="text" placeholder="örn: 12" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+        <div>
+          <label for="newSube" class="block text-xs mb-1" style="color: var(--muted);">Şube</label>
+          <input id="newSube" type="text" placeholder="örn: A" class="field w-full rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase" />
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="btnCreateUser" type="submit" class="btn-accent rounded-xl px-5 py-2.5 text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+          Kullanıcı Kaydet
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 id="profilesCardTitle" class="text-sm sm:text-base font-semibold">Kullanıcı Profilleri</h3>
+        <p id="profilesCardSubtitle" class="hidden text-xs" style="color: var(--muted);">Okulunuza bağlı öğrenci profilleri</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="roleFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm Roller</option>
+          <option value="super">super</option>
+          <option value="il">il</option>
+          <option value="ilce">ilce</option>
+          <option value="okul">okul</option>
+          <option value="ogrenci">ogrenci</option>
+        </select>
+        <span id="profileCount" class="text-xs" style="color: var(--muted);">0 kayıt</span>
+        <button id="btnRefreshProfiles" type="button" class="field rounded-xl px-3 py-1.5 text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Yenile
+        </button>
+      </div>
+    </div>
+
+    <div id="schoolActionMsg" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+    <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+      <table class="w-full min-w-[780px] text-left text-sm">
+        <thead class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+          <tr>
+            <th class="py-2.5 px-3.5">Ad Soyad</th>
+            <th class="py-2.5 px-3.5">Kullanıcı</th>
+            <th class="py-2.5 px-3.5">Rol</th>
+            <th class="py-2.5 px-3.5">İl / İlçe</th>
+            <th class="py-2.5 px-3.5">Kurum Kodu</th>
+            <th class="py-2.5 px-3.5">Öğrenci No</th>
+            <th class="py-2.5 px-3.5">Sınıf / Şube</th>
+            <th class="py-2.5 px-3.5">Durum</th>
+            <th class="py-2.5 px-3.5 text-right">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="profilesBody" class="divide-y" style="border-color: var(--border);"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

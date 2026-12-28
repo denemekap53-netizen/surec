@@ -1,0 +1,158 @@
+<!-- ANALİZ -->
+<section id="tab-analysis" class="hidden space-y-5">
+  <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold">Sınav Analizi</h2>
+        <p class="text-xs" style="color: var(--muted);">
+          Ders bazlı net ortalamaları, ilçe ve okul sıralamaları ile öğrenci performans özeti
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="analysisYearFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono">
+          <option value="all">Tüm Yıllar</option>
+        </select>
+        <select id="analysisExamFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm min-w-[200px]">
+          <option value="all">Tüm Sınavlar</option>
+        </select>
+        <select id="analysisCityFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm İller</option>
+        </select>
+        <select id="analysisDistrictFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm İlçeler</option>
+        </select>
+        <select id="analysisSchoolFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm min-w-[180px]">
+          <option value="all">Tüm Okullar</option>
+        </select>
+        <select id="analysisClassFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm Sınıflar</option>
+        </select>
+        <select id="analysisSectionFilter" class="field rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <option value="all">Tüm Şubeler</option>
+        </select>
+        <button id="btnRefreshAnalysis" type="button" class="field rounded-xl px-3 py-1.5 text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Yenile
+        </button>
+        <button id="btnPrintAnalysisStudentReportCard" type="button" class="rounded-xl border border-emerald-400/60 bg-emerald-500/20 px-4 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition cursor-pointer">
+          Karne Yazdır
+        </button>
+        <button id="btnPrintAnalysis" type="button" class="btn-accent rounded-xl px-3.5 py-1.5 text-xs font-semibold hover:opacity-95 transition cursor-pointer">
+          Yazdır
+        </button>
+      </div>
+    </div>
+
+    <div id="analysisMsg" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Katılımcı Sayısı</div>
+        <div id="anStatCount" class="text-xl font-mono font-bold mt-1">0</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Ortalama Doğru</div>
+        <div id="anStatDogru" class="text-xl font-mono font-bold text-emerald-400 mt-1">0.00</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Ortalama Net</div>
+        <div id="anStatNet" class="text-xl font-mono font-bold text-sky-400 mt-1">0.00</div>
+      </div>
+      <div class="subpanel rounded-xl p-4">
+        <div class="text-xs" style="color: var(--muted);">Ortalama Puan</div>
+        <div id="anStatPuan" class="text-xl font-mono font-bold mt-1">0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ders Bazlı Ortalamalar -->
+  <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-sm sm:text-base font-semibold">Ders Bazlı Ortalama (Doğru / Yanlış / Net)</h3>
+      <span id="anSubjectCount" class="text-xs" style="color: var(--muted);">0 ders</span>
+    </div>
+    <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+      <table class="w-full min-w-[540px] text-left text-sm">
+        <thead class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+          <tr>
+            <th class="py-2.5 px-3.5">Ders</th>
+            <th class="py-2.5 px-3.5">Doğru Ort.</th>
+            <th class="py-2.5 px-3.5">Yanlış Ort.</th>
+            <th class="py-2.5 px-3.5">Boş Ort.</th>
+            <th class="py-2.5 px-3.5">Net Ort.</th>
+          </tr>
+        </thead>
+        <tbody id="anSubjectsBody" class="divide-y" style="border-color: var(--border);"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- İlçe ve Okul Sıralaması (Tek Sütun - Tam Genişlik) -->
+  <div id="anRankingsGrid" class="space-y-5">
+    <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-semibold">İlçe Sıralaması</h3>
+        <span id="anDistrictCount" class="text-xs" style="color: var(--muted);">0 ilçe</span>
+      </div>
+      <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+        <table class="w-full min-w-[780px] text-left text-sm">
+          <thead id="anDistrictHead" class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+            <tr>
+              <th class="py-2.5 px-3.5">Sıra</th>
+              <th class="py-2.5 px-3.5">İlçe</th>
+              <th class="py-2.5 px-3.5">Katılımcı</th>
+              <th class="py-2.5 px-3.5">Net Ort.</th>
+              <th class="py-2.5 px-3.5">Puan Ort.</th>
+            </tr>
+          </thead>
+          <tbody id="anDistrictBody" class="divide-y" style="border-color: var(--border);"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-semibold">Okul Sıralaması</h3>
+        <span id="anSchoolCount" class="text-xs" style="color: var(--muted);">0 okul</span>
+      </div>
+      <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+        <table class="w-full min-w-[860px] text-left text-sm">
+          <thead id="anSchoolHead" class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+            <tr>
+              <th class="py-2.5 px-3.5">Sıra</th>
+              <th class="py-2.5 px-3.5">Okul</th>
+              <th class="py-2.5 px-3.5">İlçe</th>
+              <th class="py-2.5 px-3.5">Katılımcı</th>
+              <th class="py-2.5 px-3.5">Net Ort.</th>
+              <th class="py-2.5 px-3.5">Puan Ort.</th>
+            </tr>
+          </thead>
+          <tbody id="anSchoolBody" class="divide-y" style="border-color: var(--border);"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-semibold">Öğrenci Sıralaması</h3>
+        <span id="anStudentCount" class="text-xs" style="color: var(--muted);">0 öğrenci</span>
+      </div>
+      <div class="scroll-5-rows rounded-xl border" style="border-color: var(--border);">
+        <table class="w-full min-w-[960px] text-left text-sm">
+          <thead id="anStudentHead" class="text-xs uppercase tracking-wider" style="color: var(--muted);">
+            <tr>
+              <th class="py-2.5 px-3.5">Sıra</th>
+              <th class="py-2.5 px-3.5">Öğrenci</th>
+              <th class="py-2.5 px-3.5">Okul</th>
+              <th class="py-2.5 px-3.5">İlçe</th>
+              <th class="py-2.5 px-3.5">Sınıf</th>
+              <th class="py-2.5 px-3.5">Top. Net</th>
+              <th class="py-2.5 px-3.5">Puan</th>
+              <th class="py-2.5 px-3.5 text-right">Karne</th>
+            </tr>
+          </thead>
+          <tbody id="anStudentBody" class="divide-y" style="border-color: var(--border);"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

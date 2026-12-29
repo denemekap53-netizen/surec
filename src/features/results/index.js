@@ -1,10 +1,18 @@
 // Sonuç listesi ve özetler
 import { getAcademicYearNameById, getActiveAcademicYear } from "../academic-years.js";
+import { customConfirm } from "../../lib/confirm.js";
 import { $, escapeHtml, hideAlert, showAlert } from "../../lib/dom.js";
 import { calculateTytScore, getResultsTableName } from "../../lib/scoring.js";
 import { supabase } from "../../lib/supabase.js";
 import { toNum } from "../../lib/utils.js";
 import { state } from "../../state.js";
+
+const getRowDisplayScore = (r) => {
+  const isTyt =
+    String(r.sinav_turu || "").toUpperCase() === "TYT" ||
+    (!r.sinav_turu && r.ders_detay && typeof r.ders_detay === "object" && "Türkçe" in r.ders_detay);
+  return toNum(isTyt ? calculateTytScore(r.ders_detay, r.toplam_net) : (r.puan ?? r.toplam_net));
+};
 
 export function syncExamResultDropdowns() {
   const activeYear = getActiveAcademicYear();
@@ -93,7 +101,7 @@ export async function loadResults() {
     else if (Array.isArray(res.data)) combined.push(...res.data);
   });
   if (errors.length) showAlert($("resultMsg"), "Supabase okuma hatası: " + errors.join(" | "));
-  state.examResults = combined.sort((a, b) => toNum(b.puan ?? b.toplam_net) - toNum(a.puan ?? a.toplam_net));
+  state.examResults = combined.sort((a, b) => getRowDisplayScore(b) - getRowDisplayScore(a));
   renderResults();
 }
 
@@ -102,7 +110,7 @@ export function renderResults() {
   const sumD = state.examResults.reduce((acc, r) => acc + toNum(r.toplam_dogru), 0);
   const sumY = state.examResults.reduce((acc, r) => acc + toNum(r.toplam_yanlis), 0);
   const sumNet = state.examResults.reduce((acc, r) => acc + toNum(r.toplam_net), 0);
-  const sumP = state.examResults.reduce((acc, r) => acc + toNum(r.puan ?? r.toplam_net), 0);
+  const sumP = state.examResults.reduce((acc, r) => acc + getRowDisplayScore(r), 0);
 
   if ($("statCount")) $("statCount").textContent = String(n);
   if ($("statAvgDogru")) $("statAvgDogru").textContent = n ? (sumD / n).toFixed(2) : "0.00";
@@ -119,8 +127,7 @@ export function renderResults() {
   }
 
   tbody.innerHTML = state.examResults.map((r, i) => {
-    const isTyt = String(r.sinav_turu || "").toUpperCase() === "TYT" || (!r.sinav_turu && r.ders_detay && typeof r.ders_detay === "object" && "Türkçe" in r.ders_detay);
-    const puanVal = isTyt ? calculateTytScore(r.ders_detay, r.toplam_net) : (r.puan ?? r.toplam_net);
+    const puanVal = getRowDisplayScore(r);
     return `
       <tr class="hover:bg-sky-500/5 transition">
         <td class="py-2 px-3.5 font-mono font-bold">${i + 1}</td>
@@ -137,7 +144,7 @@ export function renderResults() {
         <td class="py-2 px-3.5 font-mono text-xs">${toNum(r.toplam_dogru)}</td>
         <td class="py-2 px-3.5 font-mono text-xs">${toNum(r.toplam_yanlis)}</td>
         <td class="py-2 px-3.5 font-mono font-semibold text-sky-400">${toNum(r.toplam_net).toFixed(2)}</td>
-        <td class="py-2 px-3.5 font-mono font-semibold">${toNum(puanVal).toFixed(2)}</td>
+        <td class="py-2 px-3.5 font-mono font-semibold">${puanVal.toFixed(2)}</td>
       </tr>
     `;
   }).join("");
@@ -162,6 +169,10 @@ export function initResults() {
       return;
     }
     const exam = state.exams.find((x) => String(x.id) === String(examId));
+    const examName = exam?.sinav_adi || exam?.name || "Seçili sınav";
+    if (!(await customConfirm(`"${examName}" sınavına ait tüm öğrenci sonuçları silinecek. Emin misiniz?`))) {
+      return;
+    }
     const targetTable = getResultsTableName(exam?.tur || exam?.sinav_turu || exam?.exam_type);
     const { error } = await supabase.from(targetTable).delete().eq("exam_id", examId);
     if (error) { showAlert($("resultMsg"), `Supabase silme hatası (${targetTable}): ` + error.message); return; }

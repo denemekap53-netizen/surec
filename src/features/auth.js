@@ -64,7 +64,7 @@ export async function ensureSessionValid() {
 
 export async function restoreSession() {
   const saved = loadSessionProfile();
-  if (!saved?.is_active) return;
+  if (!saved?.is_active || !saved?.session_token) return;
   state.currentProfile = saved;
   if (await ensureSessionValid()) await enterApp();
 }

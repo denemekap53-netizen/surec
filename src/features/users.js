@@ -34,19 +34,37 @@ export async function loadProfiles() {
   const isOkul = state.currentProfile.role === "okul";
   if (!isSuper && !isOkul) return;
 
-  let q = supabase.from("profiles").select("*").order("created_at", { ascending: false });
-  if (isOkul) q = q.eq("role", "ogrenci").eq("kurum_kodu", String(state.currentProfile.kurum_kodu || ""));
+  const pageSize = 1000;
+  let from = 0;
+  const allRows = [];
 
-  const { data, error } = await q;
-  if (error) {
-    const msgBox = isSuper ? $("userFormMsg") : $("schoolActionMsg");
-    showAlert(msgBox, "Supabase okuma hatası (profiles): " + error.message);
-    state.allProfiles = [];
-    renderProfiles();
-    return;
+  while (true) {
+    let q = supabase
+      .from("profiles")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (isOkul) {
+      q = q.eq("role", "ogrenci").eq("kurum_kodu", String(state.currentProfile.kurum_kodu || ""));
+    }
+
+    const { data, error } = await q;
+    if (error) {
+      const msgBox = isSuper ? $("userFormMsg") : $("schoolActionMsg");
+      showAlert(msgBox, "Supabase okuma hatası (profiles): " + error.message);
+      state.allProfiles = [];
+      renderProfiles();
+      return;
+    }
+
+    const batch = Array.isArray(data) ? data : [];
+    allRows.push(...batch);
+    if (batch.length < pageSize) break;
+    from += pageSize;
   }
 
-  state.allProfiles = Array.isArray(data) ? data : [];
+  state.allProfiles = allRows;
   renderProfiles();
 }
 

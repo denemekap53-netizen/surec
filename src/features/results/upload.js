@@ -184,7 +184,6 @@ export function initResultUpload() {
 
       const findSubjectForHeader = (h) => {
         const hn = normalizeSlug(h);
-        // En uzun eşleşme kazanır; yoksa "Din Kültürü" içindeki "tur" Türkçe sayılır
         let best = null;
         let bestLen = 0;
         for (const s of subjects) {
@@ -446,11 +445,18 @@ export function initResultUpload() {
       if (error) {
         let currentPayload = payload;
         let lastError = error;
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const match = String(lastError?.message || "").match(new RegExp(`Could not find the '([^']+)' column of '${targetTable}'`, "i"));
-          if (!match) break;
+        const removableCols = new Set(["sinav_turu", "okul_adi", "sinif", "kitapcik", "ders_detay", "academic_year_id"]);
+        for (let attempt = 0; attempt < removableCols.size; attempt++) {
+          const match = String(lastError?.message || "").match(
+            new RegExp(`Could not find the '([^']+)' column of '${targetTable}' in the schema cache`, "i")
+          );
+          if (!match || !removableCols.has(match[1])) break;
           const missingCol = match[1];
-          currentPayload = currentPayload.map((item) => { const copy = { ...item }; delete copy[missingCol]; return copy; });
+          currentPayload = currentPayload.map((item) => {
+            const copy = { ...item };
+            delete copy[missingCol];
+            return copy;
+          });
           const retry = await supabase.from(targetTable).upsert(currentPayload, { onConflict: "exam_id,kurum_kodu,ogrenci_no" });
           lastError = retry.error;
           if (!lastError) break;

@@ -11,7 +11,7 @@ import { supabase } from "../../lib/supabase.js";
 import { normalizeSlug, parseSinifSube, toNum } from "../../lib/utils.js";
 import { state } from "../../state.js";
 
-async function upsertResultsInChunks(tableName, rows, chunkSize = 50) {
+async function upsertResultsInChunks(tableName, rows, chunkSize = 40) {
   let currentRows = rows;
   const removableCols = new Set([
     "sinav_turu",

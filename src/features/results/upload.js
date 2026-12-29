@@ -11,6 +11,56 @@ import { supabase } from "../../lib/supabase.js";
 import { normalizeSlug, parseSinifSube, toNum } from "../../lib/utils.js";
 import { state } from "../../state.js";
 
+async function upsertResultsInChunks(tableName, rows, chunkSize = 100) {
+  let currentRows = rows;
+  const removableCols = new Set([
+    "sinav_turu",
+    "okul_adi",
+    "sinif",
+    "kitapcik",
+    "ders_detay",
+    "academic_year_id"
+  ]);
+  const totalParts = Math.ceil(currentRows.length / chunkSize);
+
+  for (let i = 0; i < currentRows.length; i += chunkSize) {
+    const partIndex = Math.floor(i / chunkSize) + 1;
+    showAlert($("resultMsg"), `Supabase'e yükleniyor: ${partIndex} / ${totalParts} parça...`, true);
+
+    let batch = currentRows.slice(i, i + chunkSize);
+    let { error } = await supabase
+      .from(tableName)
+      .upsert(batch, { onConflict: "exam_id,kurum_kodu,ogrenci_no" });
+
+    if (error) {
+      let lastError = error;
+      for (let attempt = 0; attempt < removableCols.size; attempt++) {
+        const match = String(lastError?.message || "").match(
+          new RegExp(`Could not find the '([^']+)' column of '${tableName}' in the schema cache`, "i")
+        );
+        if (!match || !removableCols.has(match[1])) break;
+        const missingCol = match[1];
+        currentRows = currentRows.map((item) => {
+          const copy = { ...item };
+          delete copy[missingCol];
+          return copy;
+        });
+        batch = currentRows.slice(i, i + chunkSize);
+        const retry = await supabase
+          .from(tableName)
+          .upsert(batch, { onConflict: "exam_id,kurum_kodu,ogrenci_no" });
+        lastError = retry.error;
+        if (!lastError) break;
+      }
+      if (lastError) {
+        return { error: lastError, partIndex, totalParts };
+      }
+    }
+  }
+
+  return { error: null, partIndex: totalParts, totalParts };
+}
+
 export function initResultUpload() {
   $("btnUploadResults")?.addEventListener("click", async () => {
     hideAlert($("resultMsg"));
@@ -377,109 +427,4 @@ export function initResultUpload() {
         const schoolInfo = schoolMap.get(String(kurumKodu)) || {};
         const ilVal = matchedProfile?.il || schoolInfo.il || String(getField(r, ["İl", "il", "İl Adı", "il_adi", "Sehir", "Şehir", "İli"]) || "Rize").trim();
         const ilceVal = matchedProfile?.ilce || schoolInfo.ilce || String(getField(r, ["İlçe", "ilce", "İlçe Adı", "ilce_adi", "Ilce Adi", "İlçesi", "ilcesi", "İLÇE"]) || "").trim() || null;
-        const okulAdiVal = schoolInfo.okul_adi || String(getField(r, ["Okul Adı", "okul_adi", "Kurum Adı", "kurum_adi", "Okul", "Kurum"]) || "").trim() || null;
-
-        const excelSinifPart = String(getField(r, ["Sınıf", "sinif", "Sınıfı", "sinifi", "Sınıf/Şube", "Sinif/Sube"]) || "").trim();
-        const excelSubePart = String(getField(r, ["Şube", "sube", "Şubesi", "subesi"]) || "").trim();
-        const parsedProfileClass = matchedProfile ? parseSinifSube(matchedProfile.sinif, matchedProfile.sube) : { sinif: null, sube: null };
-        const parsedExcelClass = parseSinifSube(excelSinifPart, excelSubePart);
-
-        const sinifPart = parsedProfileClass.sinif || parsedExcelClass.sinif || "";
-        const subePart = parsedProfileClass.sube || parsedExcelClass.sube || "";
-        let sinifCombined = sinifPart;
-        if (sinifPart && subePart && !sinifPart.toUpperCase().includes(subePart.toUpperCase())) {
-          sinifCombined = `${sinifPart}/${subePart}`;
-        } else if (!sinifPart && subePart) {
-          sinifCombined = subePart;
-        }
-
-        const excelAdSoyad = String(getField(r, ["Ad Soyad", "ad_soyad", "Öğrenci Adı", "Öğrenci", "Adi Soyadi", "Adı Soyadı", "Ad"]) || "").trim();
-        const adSoyadVal = (matchedProfile?.full_name || "").trim() || excelAdSoyad || ogrenciNo;
-
-        const record = {
-          exam_id: String(examId),
-          academic_year_id: exam?.academic_year_id ? String(exam.academic_year_id) : null,
-          sinav_turu: type,
-          il: ilVal,
-          ilce: ilceVal,
-          kurum_kodu: kurumKodu,
-          okul_adi: okulAdiVal,
-          ogrenci_no: ogrenciNo,
-          ad_soyad: adSoyadVal,
-          sinif: sinifCombined || null,
-          kitapcik: bookKey || "A",
-          ders_detay: detail,
-          toplam_dogru: totD,
-          toplam_yanlis: totY,
-          toplam_bos: totBos,
-          toplam_net: totalNet,
-          puan
-        };
-
-        if (seenKeys.has(uniqueKey)) {
-          dedupedPayload[seenKeys.get(uniqueKey)] = record;
-        } else {
-          seenKeys.set(uniqueKey, dedupedPayload.length);
-          dedupedPayload.push(record);
-        }
-      });
-
-      const payload = dedupedPayload;
-      if (!payload.length) {
-        const detectedCols = Object.keys(rawRows[0] || {}).slice(0, 8).join(", ");
-        showAlert($("resultMsg"), `Geçerli öğrenci satırı bulunamadı. Okunan sayfa: "${studentSheetName}", ilk sütunlar: [${detectedCols}]`);
-        return;
-      }
-
-      const modeInfo = useQuestionGrading
-        ? `Soru soru değerlendirildi (${qCols.length} soru · ${answerKeySource || "Cevap Anahtarı"})`
-        : "Özet D/Y sütunlarından okundu";
-      const warnNotes = [modeInfo];
-      if (matchedProfileCount > 0) warnNotes.push(`${matchedProfileCount} öğrenci bilgisi profillerden çekildi`);
-      if (skippedRows.length) warnNotes.push(`Atlanan satır: ${skippedRows.join(", ")}`);
-      if (duplicateRows.length) warnNotes.push(`Mükerrer satır: ${duplicateRows.join(", ")}`);
-      const warnSuffix = ` · ${warnNotes.join(" · ")}`;
-
-      const { error } = await supabase.from(targetTable).upsert(payload, { onConflict: "exam_id,kurum_kodu,ogrenci_no" });
-
-      if (error) {
-        let currentPayload = payload;
-        let lastError = error;
-        const removableCols = new Set(["sinav_turu", "okul_adi", "sinif", "kitapcik", "ders_detay", "academic_year_id"]);
-        for (let attempt = 0; attempt < removableCols.size; attempt++) {
-          const match = String(lastError?.message || "").match(
-            new RegExp(`Could not find the '([^']+)' column of '${targetTable}' in the schema cache`, "i")
-          );
-          if (!match || !removableCols.has(match[1])) break;
-          const missingCol = match[1];
-          currentPayload = currentPayload.map((item) => {
-            const copy = { ...item };
-            delete copy[missingCol];
-            return copy;
-          });
-          const retry = await supabase.from(targetTable).upsert(currentPayload, { onConflict: "exam_id,kurum_kodu,ogrenci_no" });
-          lastError = retry.error;
-          if (!lastError) break;
-        }
-        if (lastError) {
-          showAlert($("resultMsg"), `Supabase kayıt hatası (${targetTable}): ` + lastError.message);
-          return;
-        }
-      }
-
-      $("excelFileInput").value = "";
-      const autoRes = await ensureStudentProfilesExist(dedupedPayload);
-      const autoUserNote = autoRes.created > 0
-        ? ` · ${autoRes.created} yeni öğrenci hesabı oluşturuldu (şifre: 123456)`
-        : (autoRes.error ? ` · Öğrenci hesabı oluşturma hatası: ${autoRes.error}` : "");
-      showAlert($("resultMsg"), `${payload.length} öğrenci sonucu ${targetTable} tablosuna yüklendi${warnSuffix}${answerKeySaveNote}${autoUserNote}.`, !autoRes.error);
-      if (autoRes.created > 0) await loadProfiles();
-      if ($("resultFilterExamSelect")) $("resultFilterExamSelect").value = String(examId);
-      await loadResults();
-    } catch (err) {
-      showAlert($("resultMsg"), "Excel okuma hatası: " + (err?.message || err));
-    } finally {
-      $("btnUploadResults").disabled = false;
-    }
-  });
-}
+        const okulAdiVal = schoolInfo.okul_adi || String(getField(r, ["Okul Adı

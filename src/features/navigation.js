@@ -123,9 +123,10 @@ export function initNavigation() {
   $("sidebarOverlay")?.addEventListener("click", closeSidebar);
 
   document.querySelectorAll("nav button[data-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
+      const valid = await ensureSessionValid();
+      if (!valid) return;
       switchTab(btn.dataset.tab);
-      ensureSessionValid();
     });
   });
 }

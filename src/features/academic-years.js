@@ -1,5 +1,6 @@
 // Eğitim öğretim yılları
 import { loadExams, syncExamYearDropdowns } from "./exams.js";
+import { customConfirm } from "../lib/confirm.js";
 import { $, escapeHtml, hideAlert, showAlert } from "../lib/dom.js";
 import { supabase } from "../lib/supabase.js";
 import { state } from "../state.js";
@@ -123,6 +124,9 @@ export function renderAcademicYears() {
         const target = state.academicYears.find((y) => y.id === btn.dataset.yrDel);
         if (!target || target.is_active) {
           showAlert($("yearFormMsg"), "Aktif eğitim öğretim yılı silinemez.");
+          return;
+        }
+        if (!(await customConfirm(`"${target.name}" eğitim öğretim yılı silinecek. Emin misiniz?`))) {
           return;
         }
         hideAlert($("yearFormMsg"));
